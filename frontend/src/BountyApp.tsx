@@ -1,24 +1,21 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
-import { Hunter } from './Hunter'
 import { TransactionPreview } from './TransactionPreview'
 import './bounty.css'
 
 const chapters = ['challenge', 'invitation', 'investigation', 'methodology'] as const
-type Chapter = typeof chapters[number] | 'hunter'
+type Chapter = typeof chapters[number]
 const titles = ['The idea', 'The bounty environment', 'A possible setup', 'Privacy & realism']
 function chapterFromHash(): Chapter {
  const hash = location.hash.slice(1)
- if (hash === 'hunter') return hash
  if (hash === 'finding' || hash === 'responses') return 'challenge'
  return chapters.includes(hash as typeof chapters[number]) ? hash as Chapter : 'challenge'
 }
 
 export function BountyApp() {
  const [chapter, setChapter] = useState<Chapter>(chapterFromHash)
- const [informed] = useState(() => localStorage.getItem('northstar-informed') === 'yes')
  const pageRef = useRef<HTMLElement>(null)
  const previousChapter = useRef(chapter)
- const index = chapter === 'hunter' ? chapters.indexOf('invitation') : chapters.indexOf(chapter)
+ const index = chapters.indexOf(chapter)
  useEffect(() => {
   const sync = () => { if (location.hash !== '#case-content') setChapter(chapterFromHash()) }
   addEventListener('hashchange', sync)
@@ -44,11 +41,10 @@ export function BountyApp() {
     <nav aria-label="Case chapters">{chapters.map((c, i) => <a href={`#${c}`} key={c} aria-label={`${String(i + 1).padStart(2, '0')} ${titles[i]}`} aria-current={chapter === c ? 'step' : undefined} className={chapter === c ? 'active' : ''} onClick={event => navigate(event, c)}><span>{String(i + 1).padStart(2, '0')}</span>{titles[i]}<span className="nav-arrow" aria-hidden="true">↗</span></a>)}</nav>
    </aside>
    <main id="case-content" className="b-content">
-    <div className="perspective"><span>{chapter === 'hunter' ? 'HUNTER · CUSTOMER VIEW' : 'A THOUGHT EXPERIMENT'}</span><span>{index + 1} / {chapters.length}</span></div>
+    <div className="perspective"><span>A THOUGHT EXPERIMENT</span><span>{index + 1} / {chapters.length}</span></div>
     <section key={chapter} ref={pageRef} className="b-page">
      {chapter === 'challenge' && <><Idea /><OrganizationValue /><AIRelevance /></>}
      {chapter === 'invitation' && <Invitation />}
-     {chapter === 'hunter' && <><button className="b-text" onClick={() => go('invitation')}>← Back to the proposal</button><Hunter informed={informed} /></>}
      {chapter === 'investigation' && <Platform />}
      {chapter === 'methodology' && <Takeaway />}
     </section>

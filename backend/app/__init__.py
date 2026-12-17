@@ -1,1 +1,0 @@
-"""Adversarial fraud testing demo."""

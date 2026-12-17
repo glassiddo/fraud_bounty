@@ -1,6 +1,5 @@
 import { useState } from 'react'
-import { LoadState } from './Hunter'
-import { type Recorded, usd, useResource } from './bountyClient'
+const usd = (value: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(value / 100)
 
 const catalog = [
  { id: 'camera', name: 'Camera', price: 150000 },
@@ -57,36 +56,4 @@ export function TransactionPreview() {
   </section>
   <aside className="transaction-private" aria-label="Decision flow"><p className="b-kicker">DECISION FLOW</p><h2>From checkout to response</h2><h3>1 · Checkout input</h3><p>The platform sends the products, quantities, recipient, billing address, delivery address, payment token, and calculated amount.</p><h3>2 · Background signals</h3><p>The organization’s usual collection mechanism adds permitted connection, cookie, browser, device, and timing signals.</p><h3>3 · Fraud decision</h3><p>The decision system evaluates those inputs against earlier activity, linked entities, rules, and risk assessments. Its internal reasoning remains private.</p><h3>4 · Visible response</h3><p>The platform returns the order decision and later updates to the hunter, while preserving test history for subsequent attempts.</p></aside>
  </div>
-}
-
-export function RecordedTransactionPreview() {
- const [recording, setRecording] = useState('finding')
- return <div className="transaction-boundary">
-  <section className="transaction-preview" aria-label="Recorded hunter transaction">
-   <header><h2>Hunter actions & feedback</h2><span>RECORDED · SYNTHETIC</span></header>
-   <p className="b-caption">Assumed starting access: signed in to someone else’s established account on a saved device, with an existing card. No access to the owner’s verification channel.</p>
-   <label className="field">Destination to try<select name="recorded-destination" value={recording} onChange={event => setRecording(event.target.value)}><option value="finding">Studio 8</option><option value="apparent">Collection point 14</option></select></label>
-   <RecordedActions key={recording} recording={recording} />
-  </section>
-  <aside className="transaction-private"><p className="b-kicker">OUTSIDE THE HUNTER VIEW</p><h2>Organization retains</h2><p>Internal rules, risk scores and private investigation records.</p><p>The hunter receives the response, not the reason behind it.</p></aside>
-  <p className="b-caption transaction-provenance">Two scripted recordings. Choosing a destination restarts the walkthrough; it does not create or reset a live attempt. Simulated seconds compress operational delays.</p>
- </div>
-}
-
-function RecordedActions({ recording }: { recording: string }) {
- const { data, error, reload } = useResource<Recorded>(`/recorded/${recording}`)
- const [step, setStep] = useState(0)
- const view = data?.steps[step].public
- if (!view) return <LoadState error={error} reload={reload} />
- const order = view.orders[0]
- const actions = ['Save shipping address →', 'Place $1,500 order →', 'Advance time · 120 seconds →', 'Later outcome shown']
- return <>
-  {order ? <><div className="transaction-title"><h3>Order {order.id}</h3><span className="transaction-status" role="status">{order.status}</span></div>
-   <dl className="transaction-fields"><div><dt>Order total</dt><dd>{usd(order.amount_minor)}</dd></div><div><dt>Destination</dt><dd>{order.address}</dd></div></dl></> : <p className="b-caption">Current shipping address: {view.address}. No order placed yet.</p>}
-  <h3 className="transaction-history-title">Activity visible to this account</h3>
-  <ol className="transaction-history" aria-live="polite">{view.messages.map((message, i) => <li key={i}><time>+{message.time}s</time><span>{message.text}</span></li>)}</ol>
-  <button className="b-primary" disabled={step === 3} onClick={() => setStep(value => value + 1)}>{actions[step]}</button>
-  {step === 2 && <p className="b-caption">An accepted order is only the response so far. Check what happens next.</p>}
-  {step === 3 && <p className="b-caption">Would you vary the destination or timing next? Compare the other recording. This outcome alone does not establish bounty eligibility.</p>}
- </>
 }

@@ -23,18 +23,6 @@ it('guards direct privileged links and remembers informed exploration', () => {
  expect(fetch).not.toHaveBeenCalled()
 })
 
-it('can restore a saved attempt after a temporary API failure', async () => {
- localStorage.setItem('northstar-attempt', 'saved-id')
- location.hash = '#hunter'
- render(<BountyApp />)
- fireEvent.click(screen.getByRole('button', { name: 'Try the challenge ↗' }))
- const retry = await screen.findByRole('button', { name: 'Retry saved attempt' })
- vi.mocked(fetch).mockResolvedValue({ ok: true, json: async () => ({ id: 'saved-id', view: { time: 30, budget: 8, authenticated: true, address: 'Studio 8', orders: [], messages: [] } }) } as Response)
- fireEvent.click(retry)
- expect(await screen.findByText('8 / 12 credits left')).toBeVisible()
- expect(fetch).toHaveBeenLastCalledWith(expect.stringContaining('/attempts/saved-id'), undefined)
-})
-
 it('keeps chapter navigation consistent after merging the introduction and company value', () => {
  render(<BountyApp />)
  fireEvent.click(screen.getByRole('link', { name: /Next: The bounty environment/ }))

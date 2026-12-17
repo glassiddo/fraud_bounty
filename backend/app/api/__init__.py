@@ -1,1 +1,0 @@
-"""Explicit HTTP contracts."""
